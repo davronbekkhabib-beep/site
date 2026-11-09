@@ -122,7 +122,26 @@ function render(){
 function setMarket(m){market=m;document.querySelectorAll(".markets button").forEach(b=>b.classList.toggle("active",b.dataset.market===m));render();$("jobs").scrollIntoView({behavior:"smooth"});}
 function authHeaders(){const token=localStorage.getItem("imkonjobs_token");return token?{Authorization:"Bearer "+token}:{}}
 function syncSession(){const user=JSON.parse(localStorage.getItem("imkonjobs_user")||"null");$("dashboardBtn").style.display=user?"inline-block":"none";$("loginBtn").style.display=user?"none":"inline-block";$("registerBtn").style.display=user?"none":"inline-block"}
-async function api(path,options={}){const r=await fetch(path,{...options,headers:{"Content-Type":"application/json",...authHeaders(),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||d.error||"API error");return d}
+const API_BASE_URL = "https://api.imkonjobs.uz";
+
+async function api(path, options = {}) {
+  // Prepend Render domain if requesting an /api path
+  const url = path.startsWith("/api") ? `${API_BASE_URL}${path}` : path;
+
+  const r = await fetch(url, {
+    credentials: "include", // Enables cross-origin cookies/auth sessions
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+      ...(options.headers || {})
+    }
+  });
+
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(d.message || d.error || "API error");
+  return d;
+}
 
 function uzbekLatin(value){
  const map={"А":"A","Б":"B","В":"V","Г":"G","Д":"D","Е":"E","Ё":"Yo","Ж":"J","З":"Z","И":"I","Й":"Y","К":"K","Л":"L","М":"M","Н":"N","О":"O","П":"P","Р":"R","С":"S","Т":"T","У":"U","Ф":"F","Х":"X","Ц":"Ts","Ч":"Ç","Ш":"Ş","Щ":"Ş","Ъ":"","Ы":"I","Ь":"","Э":"E","Ю":"Yu","Я":"Ya","Ў":"Ö","Қ":"Q","Ғ":"Ğ","Ҳ":"H","а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"j","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"x","ц":"ts","ч":"ç","ш":"ş","щ":"ş","ъ":"","ы":"i","ь":"","э":"e","ю":"yu","я":"ya","ў":"ö","қ":"q","ғ":"ğ","ҳ":"h"};
